@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handy-opencode-mcp"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = []
+description = "Voice bridge: Handy speech-to-text to OpenCode TUI (MCP plugin)"
+
+[project.scripts]
+handy-opencode-mcp = "handy_opencode_mcp.__main__:main"
