@@ -94,6 +94,12 @@ If `handy-opencode-mcp` is not on your PATH, use the full absolute path to the e
 
 OpenCode will start the daemon automatically on launch and stop it on exit.
 
+> **Important:** Start OpenCode with `--port` so the bridge can discover it:
+> ```bash
+> opencode --port 4096
+> ```
+> Without `--port`, port discovery fails and transcriptions are silently dropped.
+
 ---
 
 ## State
@@ -105,6 +111,52 @@ Last-seen transcription ID is persisted to a platform-specific location:
 - Linux: `~/.config/handy-opencode-mcp/state.json`
 
 Delete this file to replay all existing transcriptions on next start.
+
+---
+
+## Troubleshooting
+
+### Transcriptions not appearing in OpenCode
+
+**Symptom:** Handy records speech, but nothing appears in the OpenCode prompt.
+
+**Cause:** Port discovery fails. The bridge finds OpenCode by scanning for `--port <N>` in the process command line. If OpenCode was started without `--port`, discovery returns nothing and all dispatches are silently skipped.
+
+**Fix:** Always start OpenCode with an explicit port:
+
+```bash
+opencode --port 4096
+```
+
+Or any free port. The bridge will find it automatically.
+
+---
+
+### Transcription appears twice in the same tab
+
+**Symptom:** Every voice input is duplicated in the prompt box.
+
+**Most likely cause: two OpenCode instances are running.** Each instance spawns its own copy of the MCP bridge, and both watch the same Handy database. Every new transcription is dispatched by both processes to the same TUI.
+
+**Fix:**
+
+1. Check for multiple instances:
+   ```bash
+   pgrep -af "handy-opencode-mcp"
+   ```
+2. If two processes are listed, kill the stale one (lower PID = older instance):
+   ```bash
+   kill <old-pid>
+   ```
+3. Close the extra OpenCode tab/window so only one instance runs.
+
+**Secondary cause:** If you recently fixed a broken port (transcriptions were queued but not sent), the old MCP process may still be alive and retry-dispatching the backlog at the same time as the new one. Killing the old process resolves it.
+
+---
+
+### Transcription appears once then doubles on next speech
+
+Same root cause as above — two MCP processes. Check with `pgrep -af handy-opencode-mcp` and kill the duplicate.
 
 ---
 
